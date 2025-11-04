@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A special birthday surprise">
+    <title>Happy Birthday My Love 💕</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Floating Hearts Animation */
+        .heart {
+            position: absolute;
+            font-size: 24px;
+            animation: float-up 10s infinite ease-in;
+            opacity: 0;
+        }
+        
+        @keyframes float-up {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Card Hover Effect */
+        .birthday-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .birthday-card:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+        
+        /* Modal Animations */
+        .modal-overlay {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .modal-content {
+            animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* PIN Input Styling */
+        .pin-input {
+            width: 50px;
+            height: 60px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #ec4899;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .pin-input:focus {
+            outline: none;
+            border-color: #f472b6;
+            box-shadow: 0 0 20px rgba(236, 72, 153, 0.5);
+            transform: scale(1.05);
+        }
+        
+        /* Card Flip Animation */
+        .card-flip {
+            animation: flipCard 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        @keyframes flipCard {
+            0% {
+                transform: perspective(1000px) rotateY(0deg);
+            }
+            50% {
+                transform: perspective(1000px) rotateY(90deg);
+            }
+            100% {
+                transform: perspective(1000px) rotateY(0deg);
+            }
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #ec4899, #f472b6, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Pulse Animation */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* Shake Animation for Wrong PIN */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+        
+        .shake {
+            animation: shake 0.5s;
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #fbbf24;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+        
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ec4899;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f472b6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-pink-900 to-purple-900 min-h-screen">
+    <!-- Floating Hearts Container -->
+    <div id="hearts-container" class="fixed inset-0 pointer-events-none z-0"></div>
+    
+    <!-- Main Content -->
+    <div class="relative z-10 min-h-screen flex items-center justify-center p-4">
+        <div class="container mx-auto max-w-2xl">
+            <!-- Initial Card -->
+            <div id="initial-card" class="text-center">
+                <h1 class="font-playfair text-4xl md:text-6xl font-bold text-white mb-4 gradient-text">
+                    Something Special Awaits...
+                </h1>
+                <p class="text-pink-200 text-lg mb-12 font-light">
+                    Click the card to unlock your surprise 💝
+                </p>
+                
+                <div class="birthday-card cursor-pointer bg-gradient-to-br from-pink-600/30 to-purple-600/30 backdrop-blur-lg rounded-3xl p-8 md:p-12 border-2 border-pink-400/50 shadow-2xl hover:shadow-pink-500/50"
+                     onclick="openPasscodeModal()">
+                    <div class="text-6xl md:text-8xl mb-6 pulse">💖</div>
+                    <div class="flex justify-center items-center gap-4 text-5xl md:text-6xl mb-6 flex-wrap">
+                        <span>🏋️</span>
+                        <span>💪</span>
+                        <span>❤️</span>
+                        <span>🎂</span>
+                        <span>💕</span>
+                    </div>
+                    <h2 class="font-playfair text-3xl md:text-4xl font-bold text-white mb-4">
+                        A Love Story Written in
+                    </h2>
+                    <h3 class="font-playfair text-2xl md:text-3xl font-semibold text-pink-200 mb-6">
+                        Dumbbells &amp; Drama
+                    </h3>
+                    <div class="flex justify-center items-center gap-3 text-4xl md:text-5xl flex-wrap">
+                        <span>💝</span>
+                        <span>🏋️‍♀️</span>
+                        <span>💔</span>
+                        <span>🔄</span>
+                        <span>💞</span>
+                    </div>
+                    <p class="text-pink-100 mt-6 text-lg font-light">
+                        Click to unlock your birthday surprise
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Birthday Message Card (Hidden Initially) -->
+            <div id="message-card" class="hidden">
+                <div class="bg-gradient-to-br from-pink-600/20 to-purple-600/20 backdrop-blur-lg rounded-3xl p-6 md:p-10 border-2 border-pink-400/50 shadow-2xl">
+                    <div class="text-center mb-8">
+                        <h1 class="font-playfair text-4xl md:text-5xl font-bold text-white mb-4 gradient-text">
+                            Happy Birthday My Love! 💕
+                        </h1>
+                        <div class="text-5xl mb-4">🎂🎉💖</div>
+                    </div>
+                    
+                    <div class="text-white space-y-6 text-base md:text-lg leading-relaxed max-h-[60vh] overflow-y-auto pr-2">
+                        <p class="font-semibold text-pink-200">
+                            Happy Birthday to the most complicated, beautiful, amazing person I know! 💕
+                        </p>
+                        
+                        <p>
+                            The quarrels, the <span class="font-semibold text-pink-300">kalesh</span>, the <span class="font-semibold text-pink-300">ladai</span> that lasted for days... 
+                            Well, congratulations - we're still here, and honestly, that's the greatest achievement!
+                        </p>
+                        
+                        <p class="text-pink-200 font-medium italic">
+                            You drive me absolutely crazy... crazy in love, that is. 💪❤️
+                        </p>
+                        
+                        <p>
+                            I still remember your first birthday... we were at the gym, passing that dumbbell between us like it was some kind of sacred ritual. 🏋️ 
+                            I was so nervous I couldn't even say "happy birthday" properly. I just stood there like an idiot, passing weights like that was somehow going to express my feelings! 😂 
+                        </p>
+                        
+                        <p class="text-center text-2xl md:text-3xl font-bold text-yellow-300 py-4">
+                            But now, years later, I can finally say it without choking on my words:
+                        </p>
+                        
+                        <p class="text-center text-3xl md:text-4xl font-playfair font-bold text-pink-300 py-6">
+                            I LOVE YOU ❤️
+                        </p>
+                        
+                        <p>
+                            We've been through drama, ladai, kalesh, blocking phases and yet here we are - proving that our love isn't just a gym-passing-dumbbells kind of thing. 
+                            <span class="font-semibold text-pink-200">It's the real deal.</span> It's us, against all odds, making it work.
+                        </p>
+                        
+                        <p>
+                            Thank you for loving me even when I'm being a complete idiot. Thank you for the memories, the fights that led to understanding, and the laughter that followed the tears. 
+                            Thank you for still being here after all the blocking-unblocking drama! 🔄😂
+                        </p>
+                        
+                        <p class="font-medium text-pink-200">
+                            You're not just my girlfriend - you're my favorite person to argue with, my gym buddy, my partner in crime, my everything. 💪❤️
+                        </p>
+                        
+                        <p>
+                            So here's to you, to us, and to many more birthdays together... hopefully with better conversations than just passing dumbbells! 😂🏋️
+                        </p>
+                        
+                        <p class="text-center pt-6">
+                            <span class="text-2xl">🎉💕🎂</span>
+                        </p>
+                        
+                        <p class="text-right font-playfair text-xl text-pink-200 italic pt-4">
+                            Forever yours,<br>
+                            Your Idiot in Love 💖
+                        </p>
+                    </div>
+                    
+                    <div class="mt-8 flex gap-4 flex-wrap justify-center">
+                        <button onclick="copyMessage()" 
+                                class="bg-pink-500 hover:bg-pink-600 text-white font-semibold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg">
+                            📋 Copy Message
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Passcode Modal -->
+    <div id="passcode-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4 modal-overlay">
+        <div class="modal-content bg-gradient-to-br from-purple-800 to-pink-800 rounded-3xl p-8 max-w-md w-full border-2 border-pink-400/50 shadow-2xl">
+            <h2 class="font-playfair text-3xl font-bold text-white text-center mb-2">
+                Unlock Your Message 💝
+            </h2>
+            <p class="text-pink-200 text-center mb-6">
+                Enter the code of love (4 digits)
+            </p>
+            
+            <div class="flex justify-center gap-3 mb-6">
+                <input type="password" maxlength="1" class="pin-input" id="pin1" oninput="moveFocus(this, 'pin2')">
+                <input type="password" maxlength="1" class="pin-input" id="pin2" oninput="moveFocus(this, 'pin3')">
+                <input type="password" maxlength="1" class="pin-input" id="pin3" oninput="moveFocus(this, 'pin4')">
+                <input type="password" maxlength="1" class="pin-input" id="pin4" oninput="checkPasscode()">
+            </div>
+            
+            <div id="error-message" class="text-red-300 text-center mb-4 min-h-[24px] font-medium"></div>
+            
+            <div class="flex gap-3">
+                <button onclick="closePasscodeModal()" 
+                        class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-full transition-all duration-300">
+                    Cancel
+                </button>
+                <button onclick="verifyPasscode()" 
+                        class="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-semibold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                    Unlock 💖
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div id="confirmation-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden items-center justify-center z-50 p-4 modal-overlay">
+        <div class="modal-content bg-gradient-to-br from-purple-800 to-pink-800 rounded-3xl p-8 max-w-md w-full border-2 border-pink-400/50 shadow-2xl">
+            <div class="text-center mb-6">
+                <div class="text-6xl mb-4">💝</div>
+                <h2 class="font-playfair text-3xl font-bold text-white mb-4">
+                    Are You Ready?
+                </h2>
+                <p class="text-pink-200 text-lg">
+                    Are you sure you want to see how much I love you and my birthday message for you? 💕
+                </p>
+            </div>
+            
+            <div class="flex gap-3 flex-col sm:flex-row">
+                <button onclick="closeConfirmationModal()" 
+                        class="flex-1 bg-gray-600 hover:bg-gray-700 text-white font-semibold py-3 px-6 rounded-full transition-all duration-300">
+                    Maybe Later 😊
+                </button>
+                <button onclick="showMessage()" 
+                        class="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-semibold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105">
+                    Yes, Show Me! 💖
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Sarcastic messages for wrong passcode
+        const sarcasticMessages = [
+            "Hmm, that's not it!? 😏",
+            "Close! But not as close as we are... try again!",
+            "Wrong code! Maybe I need to quiz you on our relationship more 😂",
+            "Nice try! But our love story is harder to crack than that 😉",
+            "Nope! And here I thought you knew all my secrets 🔐"
+        ];
+        
+        let wrongAttempts = 0;
+        
+        // Create floating hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = ['❤️', '💕', '💖', '💗', '💝'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heart.style.animationDuration = (8 + Math.random() * 4) + 's';
+            document.getElementById('hearts-container').appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 12000);
+        }
+        
+        // Generate hearts periodically
+        setInterval(createHeart, 2000);
+        
+        // Initial hearts
+        for (let i = 0; i < 10; i++) {
+            setTimeout(createHeart, i * 300);
+        }
+        
+        // Modal functions
+        function openPasscodeModal() {
+            document.getElementById('passcode-modal').classList.remove('hidden');
+            document.getElementById('passcode-modal').classList.add('flex');
+            document.getElementById('pin1').focus();
+        }
+        
+        function closePasscodeModal() {
+            document.getElementById('passcode-modal').classList.add('hidden');
+            document.getElementById('passcode-modal').classList.remove('flex');
+            clearPinInputs();
+            document.getElementById('error-message').textContent = '';
+        }
+        
+        function closeConfirmationModal() {
+            document.getElementById('confirmation-modal').classList.add('hidden');
+            document.getElementById('confirmation-modal').classList.remove('flex');
+        }
+        
+        // PIN input management
+        function moveFocus(current, nextId) {
+            if (current.value.length === 1) {
+                const next = document.getElementById(nextId);
+                if (next) next.focus();
+            }
+        }
+        
+        function clearPinInputs() {
+            ['pin1', 'pin2', 'pin3', 'pin4'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+        }
+        
+        function getPinValue() {
+            return ['pin1', 'pin2', 'pin3', 'pin4']
+                .map(id => document.getElementById(id).value)
+                .join('');
+        }
+        
+        function checkPasscode() {
+            const pin = getPinValue();
+            if (pin.length === 4) {
+                verifyPasscode();
+            }
+        }
+        
+        function verifyPasscode() {
+            const pin = getPinValue();
+            const errorDiv = document.getElementById('error-message');
+            
+            if (pin.length !== 4) {
+                errorDiv.textContent = 'Please enter all 4 digits! 💕';
+                return;
+            }
+            
+            if (pin === '0000') {
+                // Correct passcode
+                closePasscodeModal();
+                document.getElementById('confirmation-modal').classList.remove('hidden');
+                document.getElementById('confirmation-modal').classList.add('flex');
+            } else {
+                // Wrong passcode
+                const modalContent = document.querySelector('#passcode-modal .modal-content');
+                modalContent.classList.add('shake');
+                setTimeout(() => modalContent.classList.remove('shake'), 500);
+                
+                errorDiv.textContent = sarcasticMessages[wrongAttempts % sarcasticMessages.length];
+                wrongAttempts++;
+                clearPinInputs();
+                document.getElementById('pin1').focus();
+            }
+        }
+        
+        function showMessage() {
+            closeConfirmationModal();
+            createConfetti();
+            
+            const initialCard = document.getElementById('initial-card');
+            const messageCard = document.getElementById('message-card');
+            
+            initialCard.classList.add('card-flip');
+            setTimeout(() => {
+                initialCard.classList.add('hidden');
+                messageCard.classList.remove('hidden');
+                messageCard.classList.add('card-flip');
+            }, 400);
+        }
+        
+        function resetCard() {
+            const initialCard = document.getElementById('initial-card');
+            const messageCard = document.getElementById('message-card');
+            
+            messageCard.classList.add('card-flip');
+            setTimeout(() => {
+                messageCard.classList.add('hidden');
+                initialCard.classList.remove('hidden');
+                initialCard.classList.add('card-flip');
+            }, 400);
+        }
+        
+        function copyMessage() {
+            const message = `Happy Birthday My Love! 💕\n\nHappy Birthday to the most complicated, beautiful, amazing person I know! 💕\n\nRemember when we used to fight over everything? Blocking and unblocking like it was a sport? 😅 The quarrels, the kalesh, the ladai that lasted for days... Well, congratulations - we're still here, and honestly, that's the greatest achievement!\n\nYou drive me absolutely crazy... crazy in love, that is. 💪❤️\n\nI still remember your first birthday... we were at the gym, passing that dumbbell between us like it was some kind of sacred ritual. 🏋️ I was so nervous I couldn't even say "happy birthday" properly. I just stood there like an idiot, passing weights like that was somehow going to express my feelings! 😂\n\nBut now, years later, I can finally say it without choking on my words:\n\nI LOVE YOU ❤️\n\nWe've been through drama, ladai, kalesh, blocking phases and yet here we are - proving that our love isn't just a gym-passing-dumbbells kind of thing. It's the real deal. It's us, against all odds, making it work.\n\nThank you for loving me even when I'm being a complete idiot. Thank you for the memories, the fights that led to understanding, and the laughter that followed the tears. Thank you for still being here after all the blocking-unblocking drama! 🔄😂\n\nYou're not just my girlfriend - you're my favorite person to argue with, my gym buddy, my partner in crime, my everything. 💪❤️\n\nSo here's to you, to us, and to many more birthdays together... hopefully with better conversations than just passing dumbbells! 😂🏋️\n\n🎉💕🎂\n\nForever yours,\nYour Idiot in Love 💖`;
+            
+            // Create temporary textarea
+            const textarea = document.createElement('textarea');
+            textarea.value = message;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                alert('💖 Message copied to clipboard!');
+            } catch (err) {
+                alert('Please copy the message manually');
+            }
+            
+            document.body.removeChild(textarea);
+        }
+        
+        function createConfetti() {
+            const colors = ['#ec4899', '#f472b6', '#fbbf24', '#a855f7', '#ffffff'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+        
+        // Allow Enter key to submit passcode
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const passcodeModal = document.getElementById('passcode-modal');
+                if (!passcodeModal.classList.contains('hidden')) {
+                    verifyPasscode();
+                }
+            }
+        });
+        
+        // Handle backspace in PIN inputs
+        document.querySelectorAll('.pin-input').forEach((input, index) => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && input.value === '' && index > 0) {
+                    const prevInput = document.getElementById(`pin${index}`);
+                    if (prevInput) prevInput.focus();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
